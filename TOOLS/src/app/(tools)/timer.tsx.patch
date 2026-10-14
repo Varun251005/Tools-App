@@ -1,0 +1,25 @@
+--- src/app/(tools)/timer.tsx
++++ src/app/(tools)/timer.tsx
+@@ -10,13 +10,13 @@
+ const { width } = Dimensions.get('window');
+ 
+-// Notifications.setNotificationHandler({
+-  handleNotification: async () => ({
+-    shouldShowAlert: true,
+-    shouldShowBanner: true,
+-    shouldShowList: true,
+-    shouldPlaySound: true,
+-    shouldSetBadge: false,
+-  }),
+-});
++// // Notifications.setNotificationHandler({
++//   handleNotification: async () => ({
++//     shouldShowAlert: true,
++//     shouldShowBanner: true,
++//     shouldShowList: true,
++//     shouldPlaySound: true,
++//     shouldSetBadge: false,
++//   }),
++// });
+ 
+ export default function TimerScreen() {
