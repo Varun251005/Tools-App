@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Dim
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useAppTheme } from '../../context/ThemeContext';
 
 const { width } = Dimensions.get('window');
 const cardWidth = (width - 60) / 2; // 2 columns, padding 20 on sides, 20 in middle
@@ -20,28 +21,33 @@ const tools = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { colors, isDark, toggleTheme } = useAppTheme();
 
   const handleToolPress = (route: string) => {
     router.push(route as any);
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.bg }]}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Good Evening 👋</Text>
-            <Text style={styles.date}>Sunday, September 27</Text>
+            <Text style={[styles.greeting, { color: colors.textMain }]}>Good Evening 👋</Text>
+            <Text style={[styles.date, { color: colors.textSub }]}>Sunday, September 27</Text>
           </View>
-          <TouchableOpacity style={styles.moonButton}>
-            <Ionicons name="moon" size={24} color="#665bbd" />
+          <TouchableOpacity 
+            style={[styles.moonButton, { backgroundColor: colors.card }]} 
+            onPress={toggleTheme}
+            activeOpacity={0.7}
+          >
+            <Ionicons name={isDark ? 'sunny' : 'moon'} size={24} color={isDark ? '#facc15' : '#665bbd'} />
           </TouchableOpacity>
         </View>
 
         {/* Featured Section */}
-        <Text style={styles.sectionTitle}>Featured</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textMain }]}>Featured</Text>
         <TouchableOpacity onPress={() => handleToolPress('/(tools)/weather')}>
           <LinearGradient
             colors={['#667eea', '#764ba2']}
@@ -63,18 +69,18 @@ export default function HomeScreen() {
         </TouchableOpacity>
 
         {/* Tools Section */}
-        <Text style={styles.sectionTitle}>Tools</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textMain }]}>Tools</Text>
         <View style={styles.grid}>
           {tools.map((tool, index) => (
             <TouchableOpacity 
               key={index} 
-              style={styles.toolCard}
+              style={[styles.toolCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}
               onPress={() => handleToolPress(tool.route)}
             >
               <View style={[styles.toolIconBackground, { backgroundColor: tool.color }]}>
                 <Ionicons name={tool.icon as any} size={28} color="#fff" />
               </View>
-              <Text style={styles.toolName}>{tool.name}</Text>
+              <Text style={[styles.toolName, { color: colors.textMain }]}>{tool.name}</Text>
             </TouchableOpacity>
           ))}
         </View>
