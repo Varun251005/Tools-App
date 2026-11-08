@@ -1,6 +1,4 @@
-import * as SQLite from 'expo-sqlite';
-
-export const db = SQLite.openDatabaseSync('utilityapp.db');
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface QrHistoryItem {
   id: number;
@@ -9,36 +7,59 @@ export interface QrHistoryItem {
   timestamp: string;
 }
 
-try {
-  db.execSync(
-    `CREATE TABLE IF NOT EXISTS qr_history (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      type TEXT,
-      content TEXT,
-      timestamp TEXT
-    );`
-  );
-} catch (e) {
-  console.error('DB Init error:', e);
-}
+const QR_STORAGE_KEY = '@qr_history_items';
+
+// In-memory cache for synchronous access
+let memoryCache: QrHistoryItem[] = [];
+
+// Initialize memory cache from AsyncStorage
+AsyncStorage.getItem(QR_STORAGE_KEY).then(raw => {
+  if (raw) {
+    try {
+      memoryCache = JSON.parse(raw);
+    } catch {}
+  }
+});
+
+const persistCache = async () => {
+  try {
+    await AsyncStorage.setItem(QR_STORAGE_KEY, JSON.stringify(memoryCache));
+  } catch (e) {
+    console.error('Failed to persist QR history:', e);
+  }
+};
 
 export const addQrHistory = (type: 'scanned' | 'generated', content: string) => {
-  db.runSync(
-    'INSERT INTO qr_history (type, content, timestamp) VALUES (?, ?, ?)',
+  const newItem: QrHistoryItem = {
+    id: Date.now(),
     type,
     content,
-    new Date().toISOString()
-  );
+    timestamp: new Date().toISOString(),
+  };
+  memoryCache = [newItem, ...memoryCache];
+  persistCache();
 };
 
 export const getQrHistory = (): QrHistoryItem[] => {
-  return db.getAllSync<QrHistoryItem>('SELECT * FROM qr_history ORDER BY id DESC');
+  return [...memoryCache];
+};
+
+export const loadQrHistoryAsync = async (): Promise<QrHistoryItem[]> => {
+  try {
+    const raw = await AsyncStorage.getItem(QR_STORAGE_KEY);
+    if (raw) {
+      memoryCache = JSON.parse(raw);
+    }
+  } catch {}
+  return [...memoryCache];
 };
 
 export const deleteQrHistory = (id: number) => {
-  db.runSync('DELETE FROM qr_history WHERE id = ?', id);
+  memoryCache = memoryCache.filter(item => item.id !== id);
+  persistCache();
 };
 
 export const clearQrHistory = () => {
-  db.runSync('DELETE FROM qr_history');
+  memoryCache = [];
+  persistCache();
 };
