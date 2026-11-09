@@ -33,8 +33,7 @@
           "imageWidth": 76
         }
       ],
-      "expo-sharing",
-      "expo-sqlite"
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
